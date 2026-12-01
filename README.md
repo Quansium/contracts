@@ -1,0 +1,63 @@
+# Quansium Contracts
+
+Smart accounts and on-chain verifiers for [Quansium](https://github.com/Quansium), a post-quantum security project built for Elysium.
+
+The repository currently contains measurements only. They support the choice of a verifier and are not production code. Contracts for accounts follow in a later phase.
+
+## Contents
+
+| Path | Description |
+| --- | --- |
+| [`benchmarks/stylus`](benchmarks/stylus) | ML-DSA and SLH-DSA verifiers compiled to WebAssembly for Stylus |
+| [`benchmarks/solidity`](benchmarks/solidity) | Gas meter and pinned third-party Solidity verifiers |
+| [`benchmarks/vectors`](benchmarks/vectors) | Preparation of NIST ACVP vectors and measurement samples |
+| [`benchmarks/measure`](benchmarks/measure) | Measurement through JSON-RPC |
+| [`benchmarks/results`](benchmarks/results) | Recorded results |
+
+## Method
+
+Each verifier is called through a meter contract that is injected with a state override. No transaction is sent. The recorded gas includes the cold access to the verifier and excludes calldata.
+
+* Solidity verifiers are measured on Elysium mainnet, Elysium testnet and a local Nitro node.
+* Stylus verifiers are measured on a local Nitro node with the Stylus parameters of Elysium, because activation of Stylus programs is disabled on Elysium.
+* Every verifier is checked against the NIST ACVP signature verification vectors for the external, pure interface.
+
+## Reproduction
+
+Requirements: Rust through `rustup`, [cargo-stylus](https://github.com/OffchainLabs/stylus-sdk-rs) 0.10.10, [Foundry](https://getfoundry.sh) 1.10.1, Python 3.12 and Docker.
+
+```sh
+python3 benchmarks/vectors/prepare.py
+cd benchmarks/stylus
+./samples.sh
+./test.sh
+./build.sh artifacts
+```
+
+Start a local node and prepare it once with the public development account of Nitro in `BENCH_KEY`:
+
+```sh
+docker run --rm -d --name nitro -p 127.0.0.1:8547:8547 \
+  offchainlabs/nitro-node:v3.12.4-960ca0a \
+  --dev --http.addr 0.0.0.0 --http.api=net,web3,eth,debug
+benchmarks/stylus/prepare-node.sh
+```
+
+Measure:
+
+```sh
+cd benchmarks/solidity && ./fetch.sh && forge build && ./build-third-party.sh
+cd ../stylus && ./deploy.sh artifacts > deployments.txt
+cd ../measure
+python3 measure.py ../stylus/deployments.txt --out ../results/stylus-nitro-arbos61.json
+python3 measure_solidity.py --rpc https://testnet-rpc.elysium.kinetiq.xyz \
+  --out ../results/solidity-elysium-testnet.json
+```
+
+## Disclaimer
+
+Quansium is an independent project. It is not affiliated with, endorsed by or sponsored by Kinetiq or the Elysium network. The code in this repository has not been audited and must not be used to protect assets.
+
+## Rights
+
+Copyright 2026 Quansium. All rights reserved. No license is granted for the contents of this repository at this stage. Third-party code is fetched from its own repositories under its own licenses.
