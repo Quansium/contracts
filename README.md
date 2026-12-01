@@ -16,10 +16,11 @@ The repository currently contains measurements only. They support the choice of 
 
 ## Method
 
-Each verifier is called through a meter contract that is injected with a state override. No transaction is sent. The recorded gas includes the cold access to the verifier and excludes calldata.
+Each verifier is called through a meter contract that is injected with a state override, so no transaction is needed. The recorded gas includes the cold access to the verifier and excludes calldata.
 
 * Solidity verifiers are measured on Elysium mainnet, Elysium testnet and a local Nitro node.
 * Stylus verifiers are measured on a local Nitro node with the Stylus parameters of Elysium, because activation of Stylus programs is disabled on Elysium.
+* Solidity verifiers are additionally confirmed with transactions on Elysium testnet.
 * Every verifier is checked against the NIST ACVP signature verification vectors for the external, pure interface.
 
 ## Reproduction
@@ -52,6 +53,14 @@ cd ../measure
 python3 measure.py ../stylus/deployments.txt --out ../results/stylus-nitro-arbos61.json
 python3 measure_solidity.py --rpc https://testnet-rpc.elysium.kinetiq.xyz \
   --out ../results/solidity-elysium-testnet.json
+```
+
+Confirm with transactions. The keystore, the state file and the results must stay outside the repository:
+
+```sh
+KEYSTORE=path/to/keystore KEYSTORE_PASSWORD_FILE=path/to/password \
+  python3 transactions.py --rpc https://testnet-rpc.elysium.kinetiq.xyz \
+  --state path/to/state.json --out path/to/results.json
 ```
 
 ## Disclaimer
