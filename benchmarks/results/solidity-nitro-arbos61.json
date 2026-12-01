@@ -1,0 +1,79 @@
+[
+  {
+    "set": "ecrecover",
+    "backend": "precompile",
+    "runtime_bytes": 0,
+    "gas_min": 3335,
+    "gas_median": 3335,
+    "gas_max": 3335,
+    "calldata_bytes": 128,
+    "calldata_gas": 1676,
+    "samples": 1
+  },
+  {
+    "set": "p256verify",
+    "backend": "precompile",
+    "runtime_bytes": 0,
+    "gas_min": 7235,
+    "gas_median": 7235,
+    "gas_max": 7235,
+    "calldata_bytes": 160,
+    "calldata_gas": 2536,
+    "samples": 1
+  },
+  {
+    "set": "ml-dsa-65",
+    "backend": "ethdilithium-expanded-key",
+    "runtime_bytes": 23642,
+    "gas_min": 1193547,
+    "gas_median": 1196455,
+    "gas_max": 1197079,
+    "calldata_bytes": 41796,
+    "calldata_gas": 538368,
+    "samples": 3
+  },
+  {
+    "set": "ml-dsa-87",
+    "backend": "ethdilithium-expanded-key",
+    "runtime_bytes": 23803,
+    "gas_min": 1628621,
+    "gas_median": 1631133,
+    "gas_max": 1632787,
+    "calldata_bytes": 72676,
+    "calldata_gas": 934660,
+    "samples": 3
+  },
+  {
+    "set": "slh-dsa-sha2-128s",
+    "backend": "slhdsa-solidity",
+    "runtime_bytes": 7079,
+    "gas_min": 1863955,
+    "gas_median": 1996714,
+    "gas_max": 2086094,
+    "calldata_bytes": 8164,
+    "calldata_gas": 127456,
+    "samples": 20
+  },
+  {
+    "set": "slh-dsa-sha2-192s",
+    "backend": "slhdsa-solidity",
+    "runtime_bytes": 7079,
+    "gas_min": 25580728,
+    "gas_median": 25655336,
+    "gas_max": 25760620,
+    "calldata_bytes": 16548,
+    "calldata_gas": 261234,
+    "samples": 20
+  },
+  {
+    "set": "slh-dsa-sha2-192f",
+    "backend": "slhdsa-solidity",
+    "runtime_bytes": 7079,
+    "gas_min": 41705658,
+    "gas_median": 41874627,
+    "gas_max": 42033253,
+    "calldata_bytes": 36004,
+    "calldata_gas": 571426,
+    "samples": 20
+  }
+]

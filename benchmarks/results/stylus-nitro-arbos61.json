@@ -1,0 +1,212 @@
+[
+  {
+    "set": "ml-dsa-44",
+    "backend": "mldsa-fips204",
+    "compressed_bytes": 11567,
+    "gas_min": 106126,
+    "gas_median": 106149,
+    "gas_max": 106187,
+    "samples": 20,
+    "acvp_cases": 15
+  },
+  {
+    "set": "ml-dsa-65",
+    "backend": "mldsa-fips204",
+    "compressed_bytes": 11448,
+    "gas_min": 146496,
+    "gas_median": 146532,
+    "gas_max": 146561,
+    "samples": 20,
+    "acvp_cases": 15
+  },
+  {
+    "set": "ml-dsa-87",
+    "backend": "mldsa-fips204",
+    "compressed_bytes": 11488,
+    "gas_min": 212176,
+    "gas_median": 212206,
+    "gas_max": 212227,
+    "samples": 20,
+    "acvp_cases": 15
+  },
+  {
+    "set": "ml-dsa-44",
+    "backend": "mldsa-libcrux",
+    "compressed_bytes": 25490,
+    "gas_min": 92738,
+    "gas_median": 92800,
+    "gas_max": 92875,
+    "samples": 20,
+    "acvp_cases": 15
+  },
+  {
+    "set": "ml-dsa-65",
+    "backend": "mldsa-libcrux",
+    "compressed_bytes": 25640,
+    "gas_min": 122694,
+    "gas_median": 122770,
+    "gas_max": 122909,
+    "samples": 20,
+    "acvp_cases": 15
+  },
+  {
+    "set": "ml-dsa-87",
+    "backend": "mldsa-libcrux",
+    "compressed_bytes": 25649,
+    "gas_min": 167399,
+    "gas_median": 167547,
+    "gas_max": 167703,
+    "samples": 20,
+    "acvp_cases": 15
+  },
+  {
+    "set": "ml-dsa-44",
+    "backend": "mldsa-rustcrypto",
+    "compressed_bytes": 11284,
+    "gas_min": 247238,
+    "gas_median": 247259,
+    "gas_max": 247286,
+    "samples": 20,
+    "acvp_cases": 15
+  },
+  {
+    "set": "ml-dsa-65",
+    "backend": "mldsa-rustcrypto",
+    "compressed_bytes": 11815,
+    "gas_min": 374022,
+    "gas_median": 374052,
+    "gas_max": 374080,
+    "samples": 20,
+    "acvp_cases": 15
+  },
+  {
+    "set": "ml-dsa-87",
+    "backend": "mldsa-rustcrypto",
+    "compressed_bytes": 11535,
+    "gas_min": 577790,
+    "gas_median": 577816,
+    "gas_max": 577837,
+    "samples": 20,
+    "acvp_cases": 15
+  },
+  {
+    "set": "slh-dsa-sha2-128s",
+    "backend": "slhdsa-fips205",
+    "compressed_bytes": 10239,
+    "gas_min": 232156,
+    "gas_median": 249851,
+    "gas_max": 261883,
+    "samples": 20,
+    "acvp_cases": 14
+  },
+  {
+    "set": "slh-dsa-sha2-192f",
+    "backend": "slhdsa-fips205",
+    "compressed_bytes": 13012,
+    "gas_min": 929874,
+    "gas_median": 952571,
+    "gas_max": 973871,
+    "samples": 20,
+    "acvp_cases": 14
+  },
+  {
+    "set": "slh-dsa-sha2-192s",
+    "backend": "slhdsa-fips205",
+    "compressed_bytes": 12936,
+    "gas_min": 347447,
+    "gas_median": 357384,
+    "gas_max": 371577,
+    "samples": 20,
+    "acvp_cases": 14
+  },
+  {
+    "set": "slh-dsa-shake-128s",
+    "backend": "slhdsa-fips205",
+    "compressed_bytes": 9675,
+    "gas_min": 529943,
+    "gas_median": 572128,
+    "gas_max": 595977,
+    "samples": 20,
+    "acvp_cases": 14
+  },
+  {
+    "set": "slh-dsa-shake-192f",
+    "backend": "slhdsa-fips205",
+    "compressed_bytes": 9773,
+    "gas_min": 2218916,
+    "gas_median": 2288734,
+    "gas_max": 2358529,
+    "samples": 20,
+    "acvp_cases": 14
+  },
+  {
+    "set": "slh-dsa-shake-192s",
+    "backend": "slhdsa-fips205",
+    "compressed_bytes": 9768,
+    "gas_min": 776300,
+    "gas_median": 813037,
+    "gas_max": 827734,
+    "samples": 20,
+    "acvp_cases": 14
+  },
+  {
+    "set": "slh-dsa-sha2-128s",
+    "backend": "slhdsa-rustcrypto",
+    "compressed_bytes": 9703,
+    "gas_min": 145270,
+    "gas_median": 155330,
+    "gas_max": 162170,
+    "samples": 20,
+    "acvp_cases": 14
+  },
+  {
+    "set": "slh-dsa-sha2-192f",
+    "backend": "slhdsa-rustcrypto",
+    "compressed_bytes": 12609,
+    "gas_min": 543233,
+    "gas_median": 556226,
+    "gas_max": 568434,
+    "samples": 20,
+    "acvp_cases": 14
+  },
+  {
+    "set": "slh-dsa-sha2-192s",
+    "backend": "slhdsa-rustcrypto",
+    "compressed_bytes": 12693,
+    "gas_min": 211877,
+    "gas_median": 217569,
+    "gas_max": 225700,
+    "samples": 20,
+    "acvp_cases": 14
+  },
+  {
+    "set": "slh-dsa-shake-128s",
+    "backend": "slhdsa-rustcrypto",
+    "compressed_bytes": 7466,
+    "gas_min": 2932019,
+    "gas_median": 3182589,
+    "gas_max": 3324220,
+    "samples": 20,
+    "acvp_cases": 14
+  },
+  {
+    "set": "slh-dsa-shake-192f",
+    "backend": "slhdsa-rustcrypto",
+    "compressed_bytes": 7388,
+    "gas_min": 12787315,
+    "gas_median": 13201466,
+    "gas_max": 13615595,
+    "samples": 20,
+    "acvp_cases": 14
+  },
+  {
+    "set": "slh-dsa-shake-192s",
+    "backend": "slhdsa-rustcrypto",
+    "compressed_bytes": 7533,
+    "gas_min": 4353505,
+    "gas_median": 4571470,
+    "gas_max": 4658657,
+    "samples": 20,
+    "acvp_cases": 14
+  }
+]
