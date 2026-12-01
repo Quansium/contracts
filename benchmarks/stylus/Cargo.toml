@@ -1,0 +1,32 @@
+[workspace]
+resolver = "2"
+members = [
+  "generate",
+  "wire",
+  "mldsa-fips204",
+  "mldsa-libcrux",
+  "mldsa-rustcrypto",
+  "slhdsa-fips205",
+  "slhdsa-rustcrypto",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace.dependencies]
+wire = { path = "wire" }
+stylus-sdk = { version = "=0.10.10", default-features = false, features = ["mini-alloc"] }
+fips204 = { version = "=0.5.0", default-features = false }
+fips205 = { version = "=0.5.0", default-features = false }
+ml-dsa = { version = "=0.1.2", default-features = false }
+slh-dsa = { version = "=0.2.0-rc.5", default-features = false }
+libcrux-ml-dsa = { version = "=0.0.12", default-features = false }
+
+[profile.release]
+codegen-units = 1
+strip = true
+lto = true
+panic = "abort"
+opt-level = 3

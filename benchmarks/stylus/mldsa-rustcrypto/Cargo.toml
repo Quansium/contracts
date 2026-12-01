@@ -1,0 +1,22 @@
+[package]
+name = "mldsa-rustcrypto"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["lib", "cdylib"]
+
+[features]
+contract-client-gen = []
+default = ["p65"]
+p44 = []
+p65 = []
+p87 = []
+
+[dependencies]
+wire.workspace = true
+ml-dsa.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+stylus-sdk.workspace = true

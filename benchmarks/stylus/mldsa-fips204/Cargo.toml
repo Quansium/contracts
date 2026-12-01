@@ -1,0 +1,22 @@
+[package]
+name = "mldsa-fips204"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["lib", "cdylib"]
+
+[features]
+contract-client-gen = []
+default = ["p65"]
+p44 = ["fips204/ml-dsa-44"]
+p65 = ["fips204/ml-dsa-65"]
+p87 = ["fips204/ml-dsa-87"]
+
+[dependencies]
+wire.workspace = true
+fips204.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+stylus-sdk.workspace = true
