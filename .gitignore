@@ -1,0 +1,15 @@
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+.env
+.env.*
+__pycache__/
+target/
+out/
+cache/
+artifacts/
+deployments.txt
+benchmarks/vectors/generated/
+benchmarks/solidity/third_party/
