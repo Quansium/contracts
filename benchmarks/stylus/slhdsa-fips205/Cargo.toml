@@ -1,0 +1,25 @@
+[package]
+name = "slhdsa-fips205"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["lib", "cdylib"]
+
+[features]
+contract-client-gen = []
+default = ["shake192s"]
+sha2-128s = ["fips205/slh-dsa-sha2-128s"]
+sha2-192s = ["fips205/slh-dsa-sha2-192s"]
+sha2-192f = ["fips205/slh-dsa-sha2-192f"]
+shake128s = ["fips205/slh-dsa-shake-128s"]
+shake192s = ["fips205/slh-dsa-shake-192s"]
+shake192f = ["fips205/slh-dsa-shake-192f"]
+
+[dependencies]
+wire.workspace = true
+fips205.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+stylus-sdk.workspace = true
