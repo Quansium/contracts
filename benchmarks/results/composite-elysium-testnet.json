@@ -1,0 +1,98 @@
+{
+  "composite_runtime_bytes": 5735,
+  "expanded_keys_checked": 26,
+  "digest_lengths_checked": 48,
+  "invalid_cases_rejected": 7,
+  "rows": [
+    {
+      "case": "composite, empty context",
+      "gas": 1324310,
+      "calldata_bytes": 41956,
+      "calldata_gas": 541048
+    },
+    {
+      "case": "composite, empty context, ML-DSA-65 component alone",
+      "gas": 1240848,
+      "calldata_bytes": 41924,
+      "calldata_gas": 540716
+    },
+    {
+      "case": "composite, 72 byte context",
+      "gas": 1361901,
+      "calldata_bytes": 42052,
+      "calldata_gas": 542092
+    },
+    {
+      "case": "composite, 72 byte context, ML-DSA-65 component alone",
+      "gas": 1278155,
+      "calldata_bytes": 41988,
+      "calldata_gas": 541632
+    },
+    {
+      "case": "SHA-512 of 0 bytes",
+      "gas": 58862,
+      "calldata_bytes": 68,
+      "calldata_gas": 332
+    },
+    {
+      "case": "SHA-512 of 32 bytes",
+      "gas": 58862,
+      "calldata_bytes": 100,
+      "calldata_gas": 844
+    },
+    {
+      "case": "SHA-512 of 44 bytes",
+      "gas": 58871,
+      "calldata_bytes": 132,
+      "calldata_gas": 1116
+    },
+    {
+      "case": "SHA-512 of 111 bytes",
+      "gas": 58862,
+      "calldata_bytes": 196,
+      "calldata_gas": 2176
+    },
+    {
+      "case": "SHA-512 of 112 bytes",
+      "gas": 111214,
+      "calldata_bytes": 196,
+      "calldata_gas": 2188
+    },
+    {
+      "case": "SHA-512 of 128 bytes",
+      "gas": 111214,
+      "calldata_bytes": 196,
+      "calldata_gas": 2380
+    },
+    {
+      "case": "SHA-512 of 256 bytes",
+      "gas": 163567,
+      "calldata_bytes": 324,
+      "calldata_gas": 4428
+    },
+    {
+      "case": "SHA-512 of 512 bytes",
+      "gas": 268274,
+      "calldata_bytes": 580,
+      "calldata_gas": 8512
+    },
+    {
+      "case": "SHA-512 of 1024 bytes",
+      "gas": 477689,
+      "calldata_bytes": 1092,
+      "calldata_gas": 16680
+    },
+    {
+      "case": "SHA-512 of 2048 bytes",
+      "gas": 896534,
+      "calldata_bytes": 2116,
+      "calldata_gas": 33016
+    },
+    {
+      "case": "SHA-512 of 4096 bytes",
+      "gas": 1734270,
+      "calldata_bytes": 4164,
+      "calldata_gas": 65688
+    }
+  ]
+}

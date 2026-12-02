@@ -9,8 +9,8 @@ The repository currently contains measurements only. They support the choice of 
 | Path | Description |
 | --- | --- |
 | [`benchmarks/stylus`](benchmarks/stylus) | ML-DSA and SLH-DSA verifiers compiled to WebAssembly for Stylus |
-| [`benchmarks/solidity`](benchmarks/solidity) | Gas meter and pinned third-party Solidity verifiers |
-| [`benchmarks/vectors`](benchmarks/vectors) | Preparation of NIST ACVP vectors and measurement samples |
+| [`benchmarks/solidity`](benchmarks/solidity) | Gas meter, composite signature verifier, SHA-512 and pinned third-party Solidity verifiers |
+| [`benchmarks/vectors`](benchmarks/vectors) | Preparation of NIST ACVP vectors, RFC 10073 vectors and measurement samples |
 | [`benchmarks/measure`](benchmarks/measure) | Measurement through JSON-RPC |
 | [`benchmarks/results`](benchmarks/results) | Recorded results |
 
@@ -22,6 +22,7 @@ Each verifier is called through a meter contract that is injected with a state o
 * Stylus verifiers are measured on a local Nitro node with the Stylus parameters of Elysium, because activation of Stylus programs is disabled on Elysium.
 * Solidity verifiers are additionally confirmed with transactions on Elysium testnet.
 * Every verifier is checked against the NIST ACVP signature verification vectors for the external, pure interface.
+* Composite signatures of ML-DSA-65 and ECDSA P-256 are verified as defined in RFC 10073, with the test vectors of the RFC. SHA-512 is compared with Python for every input length up to 1024 bytes.
 
 ## Reproduction
 
@@ -53,6 +54,15 @@ cd ../measure
 python3 measure.py ../stylus/deployments.txt --out ../results/stylus-nitro-arbos61.json
 python3 measure_solidity.py --rpc https://testnet-rpc.elysium.kinetiq.xyz \
   --out ../results/solidity-elysium-testnet.json
+python3 ../vectors/composite.py
+python3 measure_composite.py --rpc https://testnet-rpc.elysium.kinetiq.xyz \
+  --out ../results/composite-elysium-testnet.json
+```
+
+The full check of SHA-512 needs many calls. Run it against a local node, for example `anvil --hardfork osaka --port 8549`:
+
+```sh
+python3 measure_composite.py --rpc http://127.0.0.1:8549 --full-check
 ```
 
 Confirm with transactions. The keystore, the state file and the results must stay outside the repository:
