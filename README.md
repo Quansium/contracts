@@ -23,6 +23,7 @@ Each verifier is called through a meter contract that is injected with a state o
 * Solidity verifiers are additionally confirmed with transactions on Elysium testnet.
 * Every verifier is checked against the NIST ACVP signature verification vectors for the external, pure interface.
 * Composite signatures of ML-DSA-65 and ECDSA P-256 are verified as defined in RFC 10073, with the test vectors of the RFC. SHA-512 is compared with Python for every input length up to 1024 bytes.
+* The cost of the RFC 10073 context is measured for lengths from 0 to 179 bytes with the signature of the RFC test vector. Only the empty context gives a valid signature. The other lengths run the same code path and are rejected at the final comparison.
 
 ## Reproduction
 
@@ -57,6 +58,8 @@ python3 measure_solidity.py --rpc https://testnet-rpc.elysium.kinetiq.xyz \
 python3 ../vectors/composite.py
 python3 measure_composite.py --rpc https://testnet-rpc.elysium.kinetiq.xyz \
   --out ../results/composite-elysium-testnet.json
+python3 measure_context.py --rpc https://testnet-rpc.elysium.kinetiq.xyz \
+  --out ../results/context-elysium-testnet.json
 ```
 
 The full check of SHA-512 needs many calls. Run it against a local node, for example `anvil --hardfork osaka --port 8549`:

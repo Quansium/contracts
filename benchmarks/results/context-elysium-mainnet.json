@@ -1,0 +1,95 @@
+{
+  "rows": [
+    {
+      "context_bytes": 0,
+      "representative_bytes": 130,
+      "shake256_input_bytes": 229,
+      "gas": 1240848,
+      "valid": true
+    },
+    {
+      "context_bytes": 1,
+      "representative_bytes": 131,
+      "shake256_input_bytes": 230,
+      "gas": 1240848,
+      "valid": false
+    },
+    {
+      "context_bytes": 20,
+      "representative_bytes": 150,
+      "shake256_input_bytes": 249,
+      "gas": 1240848,
+      "valid": false
+    },
+    {
+      "context_bytes": 40,
+      "representative_bytes": 170,
+      "shake256_input_bytes": 269,
+      "gas": 1240874,
+      "valid": false
+    },
+    {
+      "context_bytes": 41,
+      "representative_bytes": 171,
+      "shake256_input_bytes": 270,
+      "gas": 1240874,
+      "valid": false
+    },
+    {
+      "context_bytes": 42,
+      "representative_bytes": 172,
+      "shake256_input_bytes": 271,
+      "gas": 1240874,
+      "valid": false
+    },
+    {
+      "context_bytes": 43,
+      "representative_bytes": 173,
+      "shake256_input_bytes": 272,
+      "gas": 1282238,
+      "valid": false
+    },
+    {
+      "context_bytes": 44,
+      "representative_bytes": 174,
+      "shake256_input_bytes": 273,
+      "gas": 1282238,
+      "valid": false
+    },
+    {
+      "context_bytes": 60,
+      "representative_bytes": 190,
+      "shake256_input_bytes": 289,
+      "gas": 1282260,
+      "valid": false
+    },
+    {
+      "context_bytes": 72,
+      "representative_bytes": 202,
+      "shake256_input_bytes": 301,
+      "gas": 1282264,
+      "valid": false
+    },
+    {
+      "context_bytes": 100,
+      "representative_bytes": 230,
+      "shake256_input_bytes": 329,
+      "gas": 1282289,
+      "valid": false
+    },
+    {
+      "context_bytes": 178,
+      "representative_bytes": 308,
+      "shake256_input_bytes": 407,
+      "gas": 1282340,
+      "valid": false
+    },
+    {
+      "context_bytes": 179,
+      "representative_bytes": 309,
+      "shake256_input_bytes": 408,
+      "gas": 1323704,
+      "valid": false
+    }
+  ]
+}
