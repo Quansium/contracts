@@ -80,6 +80,6 @@ KEYSTORE=path/to/keystore KEYSTORE_PASSWORD_FILE=path/to/password \
 
 Quansium is an independent project. It is not affiliated with, endorsed by or sponsored by Kinetiq or the Elysium network. The code in this repository has not been audited and must not be used to protect assets.
 
-## Rights
+## License
 
-Copyright 2026 Quansium. All rights reserved. No license is granted for the contents of this repository at this stage. Third-party code is fetched from its own repositories under its own licenses.
+Licensed under the [Apache License, Version 2.0](LICENSE). Third-party code is fetched from its own repositories and keeps its own license.
