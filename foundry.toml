@@ -1,0 +1,20 @@
+[profile.default]
+src = "src"
+test = "test"
+out = "out"
+libs = ["lib"]
+solc_version = "0.8.37"
+evm_version = "prague"
+via_ir = true
+optimizer = true
+optimizer_runs = 1000000
+bytecode_hash = "none"
+cbor_metadata = false
+remappings = ["forge-std/=lib/forge-std/src/"]
+fs_permissions = [{ access = "read", path = "./test/vectors/generated" }]
+# A signature field has 41 kB, so the tests need more memory than the defaults allow.
+gas_limit = 9223372036854775807
+memory_limit = 1073741824
+
+[fuzz]
+runs = 1000
