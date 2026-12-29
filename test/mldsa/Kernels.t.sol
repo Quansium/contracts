@@ -230,11 +230,31 @@ contract KernelsTest is Test {
 
     /// forge-config: default.fuzz.runs = 64
     function testFuzz_the_forward_transform(uint256 seed, bool largest) public pure {
-        uint256[256] memory table = Reference.zetas();
         uint256[256] memory w;
         for (uint256 j = 0; j < 256; ++j) {
             w[j] = largest ? 2 * Q - 1 : sample(seed, j, 2 * Q);
         }
+        checkForward(w);
+    }
+
+    /// A Montgomery product can be slightly larger than q. Of all values below 2q, 101 give such a product in the first
+    /// layer, too few for random tests. Subtracted from zero, they need the offset of 2q in front of a multiplication.
+    function test_the_forward_transform_on_products_above_q() public pure {
+        uint24[4] memory rare = [5_365_715, 10_731_430, 16_097_145, 1_100_281];
+        for (uint256 i = 0; i < 4; ++i) {
+            uint256 product = uint256(rare[i]) * 25_847;
+            uint256 reduced = (product + ((product * 4_236_238_847) % 2 ** 32) * Q) >> 32;
+            assertGt(reduced, Q);
+            uint256[256] memory w;
+            for (uint256 j = 128; j < 256; ++j) {
+                w[j] = rare[i];
+            }
+            checkForward(w);
+        }
+    }
+
+    function checkForward(uint256[256] memory w) private pure {
+        uint256[256] memory table = Reference.zetas();
         uint256[] memory packed = pack(w);
         uint256[] memory split = new uint256[](128);
         (uint256 forward,) = _tablesMont();
