@@ -2,7 +2,7 @@
 
 Smart accounts and on-chain verifiers for [Quansium](https://github.com/Quansium), a post-quantum security project built for Elysium.
 
-The account contracts are under development. The first part checks the hybrid signatures of an account. The measurements in `benchmarks` support the choice of a verifier and are not production code.
+The account contracts are under development. The first parts check the hybrid signatures of an account, including an ML-DSA-65 verifier. The measurements in `benchmarks` support the choice of a verifier and are not production code.
 
 ## Contents
 
@@ -26,9 +26,10 @@ The contracts follow the [design of accounts](https://github.com/Quansium/docs/b
 | [`AccountKeys.sol`](src/AccountKeys.sol) | Commitment of the account key, identifier of the recovery key and salt of the address | [Account keys](https://github.com/Quansium/docs/blob/main/specs/account-keys.md) |
 | [`AccountSignatures.sol`](src/AccountSignatures.sol) | Contexts, encoding of user operations and verification of the signature field | [Account signatures](https://github.com/Quansium/docs/blob/main/specs/account-signatures.md) |
 | [`Sha512.sol`](src/Sha512.sol) | SHA-512, which RFC 10073 needs | FIPS 180-4 |
+| [`mldsa`](src/mldsa) | ML-DSA-65 verifier, with its origin, license and tests | FIPS 204 and FIPS 202 |
 | [`IMlDsa65Verifier.sol`](src/interfaces/IMlDsa65Verifier.sol) | Interface through which accounts call an ML-DSA-65 verifier | |
 
-The tests read the vectors of the released [Core 0.1.0](https://github.com/Quansium/core/releases/tag/v0.1.0) and need Foundry 1.10.1 and Python 3. In these tests a stand-in accepts the ML-DSA-65 component of the valid cases and nothing else. The verifier itself follows as a separate part.
+The tests read the vectors of the released [Core 0.1.0](https://github.com/Quansium/core/releases/tag/v0.1.0) and need Foundry 1.10.1 and Python 3. The tests of `AccountSignatures` use a stand-in for the ML-DSA-65 verifier, and the tests of the verifier check the same signatures with both components.
 
 ```sh
 ./scripts/fetch-test-inputs.sh
@@ -103,4 +104,4 @@ Quansium is an independent project. It is not affiliated with, endorsed by or sp
 
 ## License
 
-Licensed under the [Apache License, Version 2.0](LICENSE). Third-party code is fetched from its own repositories and keeps its own license.
+Licensed under the [Apache License, Version 2.0](LICENSE), except for two files in `src/mldsa` that are derived from ETHDILITHIUM and stay under the [MIT License](src/mldsa/LICENSE). Other third-party code is fetched from its own repositories and keeps its own license.

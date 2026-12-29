@@ -22,4 +22,4 @@ pin() {
 pin lib/forge-std https://github.com/foundry-rs/forge-std bf647bd6046f2f7da30d0c2bf435e5c76a780c1b
 # Core 0.1.0
 pin lib/core https://github.com/Quansium/core 49f019e882040e3c1d7ea812dbc5b620e8c8d230
-python3 scripts/split_vectors.py lib/core/vectors test/vectors/generated
+python3 scripts/split_vectors.py lib/core test/vectors/generated
