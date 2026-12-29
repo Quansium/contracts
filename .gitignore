@@ -13,3 +13,5 @@ artifacts/
 deployments.txt
 benchmarks/vectors/generated/
 benchmarks/solidity/third_party/
+lib/
+test/vectors/generated/

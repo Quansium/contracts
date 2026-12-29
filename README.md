@@ -2,19 +2,40 @@
 
 Smart accounts and on-chain verifiers for [Quansium](https://github.com/Quansium), a post-quantum security project built for Elysium.
 
-The repository currently contains measurements only. They support the choice of a verifier and are not production code. Contracts for accounts follow in a later phase.
+The account contracts are under development. The first part checks the hybrid signatures of an account. The measurements in `benchmarks` support the choice of a verifier and are not production code.
 
 ## Contents
 
 | Path | Description |
 | --- | --- |
+| [`src`](src) | Account contracts: key commitments and hybrid signatures of ML-DSA-65 and ECDSA P-256 |
+| [`test`](test) | Tests of the account contracts with the test vectors of Core |
+| [`scripts`](scripts) | Preparation of the test inputs |
 | [`benchmarks/stylus`](benchmarks/stylus) | ML-DSA and SLH-DSA verifiers compiled to WebAssembly for Stylus |
 | [`benchmarks/solidity`](benchmarks/solidity) | Gas meter, composite signature verifier, SHA-512 and pinned third-party Solidity verifiers |
 | [`benchmarks/vectors`](benchmarks/vectors) | Preparation of NIST ACVP vectors, RFC 10073 vectors and measurement samples |
 | [`benchmarks/measure`](benchmarks/measure) | Measurement through JSON-RPC |
 | [`benchmarks/results`](benchmarks/results) | Recorded results |
 
-## Method
+## Account contracts
+
+The contracts follow the [design of accounts](https://github.com/Quansium/docs/blob/main/architecture/accounts.md) and the [specifications](https://github.com/Quansium/docs/tree/main/specs).
+
+| File | Content | Specification |
+| --- | --- | --- |
+| [`AccountKeys.sol`](src/AccountKeys.sol) | Commitment of the account key, identifier of the recovery key and salt of the address | [Account keys](https://github.com/Quansium/docs/blob/main/specs/account-keys.md) |
+| [`AccountSignatures.sol`](src/AccountSignatures.sol) | Contexts, encoding of user operations and verification of the signature field | [Account signatures](https://github.com/Quansium/docs/blob/main/specs/account-signatures.md) |
+| [`Sha512.sol`](src/Sha512.sol) | SHA-512, which RFC 10073 needs | FIPS 180-4 |
+| [`IMlDsa65Verifier.sol`](src/interfaces/IMlDsa65Verifier.sol) | Interface through which accounts call an ML-DSA-65 verifier | |
+
+The tests read the vectors of the released [Core 0.1.0](https://github.com/Quansium/core/releases/tag/v0.1.0) and need Foundry 1.10.1 and Python 3. In these tests a stand-in accepts the ML-DSA-65 component of the valid cases and nothing else. The verifier itself follows as a separate part.
+
+```sh
+./scripts/fetch-test-inputs.sh
+forge test
+```
+
+## Measurement method
 
 Each verifier is called through a meter contract that is injected with a state override, so no transaction is needed. The recorded gas includes the cold access to the verifier and excludes calldata.
 
@@ -25,7 +46,7 @@ Each verifier is called through a meter contract that is injected with a state o
 * Composite signatures of ML-DSA-65 and ECDSA P-256 are verified as defined in RFC 10073, with the test vectors of the RFC. SHA-512 is compared with Python for every input length up to 1024 bytes.
 * The cost of the RFC 10073 context is measured for lengths from 0 to 179 bytes with the signature of the RFC test vector. Only the empty context gives a valid signature. The other lengths run the same code path and are rejected at the final comparison.
 
-## Reproduction
+## Reproduction of the measurements
 
 Requirements: Rust through `rustup`, [cargo-stylus](https://github.com/OffchainLabs/stylus-sdk-rs) 0.10.10, [Foundry](https://getfoundry.sh) 1.10.1, Python 3.12 and Docker.
 
