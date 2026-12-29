@@ -1,0 +1,251 @@
+"""Generates src/mldsa/Shake256.sol.
+
+    python3 generate_shake256.py [--check]
+
+Three rounds of Keccak-f[1600] are written out, because a loop over the lanes
+would cost several times more gas. The script derives them from the
+definitions of FIPS 202 and proves that no lane loses a bit that is used.
+
+A lane of 64 bits is kept as four copies in a word of 256 bits. A rotation is
+then one shift. It makes some bits at one end of the word invalid, and the
+other copies stay correct. After three rounds the bits 64 to 127 are still
+valid in every lane, and four copies are made from them again.
+"""
+
+import pathlib
+import sys
+
+TARGET = pathlib.Path(__file__).resolve().parent.parent / "src" / "mldsa" / "Shake256.sol"
+ROUNDS = 24
+UNROLLED = 3
+# Rotations up to this distance shift to the left, longer ones to the right.
+LEFT = 21
+LANE = 0xFFFFFFFFFFFFFFFF
+COPIES = sum(1 << (64 * i) for i in range(4))
+
+
+def rotations():
+    """Offsets of rho, FIPS 202 section 3.2.2."""
+    offsets = {(0, 0): 0}
+    x, y = 1, 0
+    for t in range(24):
+        offsets[x, y] = (t + 1) * (t + 2) // 2 % 64
+        x, y = y, (2 * x + 3 * y) % 5
+    return offsets
+
+
+def round_constants():
+    """Constants of iota, FIPS 202 section 3.2.5."""
+
+    def rc(t):
+        r = 1
+        for _ in range(t % 255):
+            r <<= 1
+            if r & 0x100:
+                r ^= 0x171
+        return r & 1
+
+    return [sum(rc(j + 7 * i) << (2**j - 1) for j in range(7)) for i in range(ROUNDS)]
+
+
+class Bits:
+    """Number of invalid bits at the low and at the high end of a word."""
+
+    def __init__(self, low=0, high=0):
+        self.low, self.high = low, high
+
+    def __or__(self, other):
+        return Bits(max(self.low, other.low), max(self.high, other.high))
+
+
+def rotate(name, distance, bits):
+    if distance == 0:
+        return name, bits
+    if distance <= LEFT:
+        return f"shl({distance}, {name})", Bits(bits.low + distance, bits.high)
+    return f"shr({64 - distance}, {name})", Bits(bits.low, bits.high + 64 - distance)
+
+
+def address(buffer, x, y):
+    return f"0x{buffer * 0x320 + 32 * (x + 5 * y):03x}"
+
+
+def rounds():
+    offsets = rotations()
+    # pi moves lane (x, y) to (y, 2x + 3y), FIPS 202 section 3.2.3
+    source = {(y, (2 * x + 3 * y) % 5): (x, y) for x in range(5) for y in range(5)}
+    state = {(x, y): Bits() for x in range(5) for y in range(5)}
+    lines = []
+    for index in range(UNROLLED):
+        last = index == UNROLLED - 1
+        read, write = index, (index + 1) % UNROLLED
+        lines += [f"function round{index}(rc) {{", "let d0, d1, d2, d3, d4", "{"]
+        column = []
+        for x in range(5):
+            loads = [f"mload({address(read, x, y)})" for y in range(5)]
+            term = loads[0]
+            for load in loads[1:]:
+                term = f"xor({term}, {load})"
+            lines.append(f"let c{x} := {term}")
+            bits = Bits()
+            for y in range(5):
+                bits |= state[x, y]
+            column.append(bits)
+        parity = []
+        for x in range(5):
+            term, bits = rotate(f"c{(x + 1) % 5}", 1, column[(x + 1) % 5])
+            lines.append(f"d{x} := xor(c{(x + 4) % 5}, {term})")
+            parity.append(bits | column[(x + 4) % 5])
+        lines += ["}", "mcopy(0, 0, 0)"]
+        result = {}
+        for y in range(5):
+            lines.append("{")
+            plane = []
+            for x in range(5):
+                sx, sy = source[x, y]
+                lane = f"xor(mload({address(read, sx, sy)}), d{sx})"
+                term, bits = rotate(lane, offsets[sx, sy], state[sx, sy] | parity[sx])
+                lines.append(f"let b{x} := {term}")
+                plane.append(bits)
+            for x in range(5):
+                one, two = (x + 1) % 5, (x + 2) % 5
+                term = f"xor(b{x}, and(not(b{one}), b{two}))"
+                if (x, y) == (0, 0):
+                    term = f"xor({term}, mload({'rc' if index == 0 else f'add(rc, {32 * index})'}))"
+                bits = plane[x] | plane[one] | plane[two]
+                if last:
+                    assert bits.low <= 64 and bits.high <= 128, "a used bit is not valid"
+                    term = f"copies({term})"
+                    bits = Bits()
+                lines.append(f"mstore({address(write, x, y)}, {term})")
+                result[x, y] = bits
+            lines.append("}")
+        lines.append("}")
+        state = result
+    return lines
+
+
+def indent(lines, depth):
+    out = []
+    for line in lines:
+        if line.startswith("}"):
+            depth -= 1
+        out.append("    " * depth + line if line else "")
+        if line.endswith("{"):
+            depth += 1
+    return out
+
+
+TABLE = 0x960
+MESSAGE = TABLE + 32 * ROUNDS
+
+HEADER = f"""// SPDX-License-Identifier: Apache-2.0
+pragma solidity 0.8.37;
+
+/// SHAKE256 as defined in FIPS 202. The file is generated by scripts/generate_shake256.py.
+///
+/// Input: the number of output blocks as a word of 32 bytes, then the message.
+/// Output: that number of blocks of 136 bytes.
+///
+/// A lane is kept as four copies in one word, so that a rotation is one shift. The script checks that the copy which is
+/// used at the end stays valid. The empty mcopy in each round changes nothing. It makes the compiler read the lanes from
+/// memory again, because it cannot hold all of them on the stack. The contract has no state and no functions, and it never returns to Solidity code, so it
+/// uses the memory from address 0:
+///
+/// * 0x000, 0x320 and 0x640: the state before the first, second and third of three rounds;
+/// * 0x{TABLE:03x}: the round constants;
+/// * 0x{MESSAGE:03x}: the padded message, and later the output.
+contract Shake256 {{
+    fallback() external {{
+        assembly {{"""
+
+
+def body():
+    lines = [
+        "// Four copies of the bits 64 to 127.",
+        "function copies(word) -> result {",
+        f"result := mul(and(shr(64, word), 0x{LANE:x}), 0x{COPIES:x})",
+        "}",
+        "// Reverses the bytes in each of the four lanes of a word.",
+        "function reverse(word) -> result {",
+    ]
+    for shift in (8, 16, 32):
+        mask = sum(((1 << shift) - 1) << i for i in range(0, 256, 2 * shift))
+        source = "word" if shift == 8 else "result"
+        lines.append(f"result := or(and(shr({shift}, {source}), 0x{mask:064x}), shl({shift}, and({source}, 0x{mask:064x})))")
+    lines += ["}", "function permute() {",
+              f"for {{ let rc := 0x{TABLE:03x} }} lt(rc, 0x{MESSAGE:03x}) {{ rc := add(rc, {32 * UNROLLED}) }} {{"]
+    lines += [f"round{index}(rc)" for index in range(UNROLLED)]
+    lines += ["}", "}"]
+    lines += rounds()
+    lines.append("")
+    for index, constant in enumerate(round_constants()):
+        lines.append(f"mstore(0x{TABLE + 32 * index:03x}, 0x{constant * COPIES:064x})")
+    lines += [
+        "",
+        "// Solidity has stored its free memory pointer here. All other memory is still zero.",
+        "mstore(0x040, 0)",
+        "",
+        "// Padding with the suffix 1111 of SHAKE and pad10*1.",
+        "let length := sub(calldatasize(), 32)",
+        "if lt(calldatasize(), 32) { revert(0, 0) }",
+        "let blocks := calldataload(0)",
+        f"calldatacopy(0x{MESSAGE:03x}, 32, length)",
+        f"mstore8(add(0x{MESSAGE:03x}, length), 0x1f)",
+        f"let end := add(0x{MESSAGE:03x}, mul(add(div(length, 136), 1), 136))",
+        "mstore8(sub(end, 1), xor(byte(0, mload(sub(end, 1))), 0x80))",
+        "",
+        "// Absorbs the message.",
+        f"for {{ let source := 0x{MESSAGE:03x} }} lt(source, end) {{ source := add(source, 136) }} {{",
+        "// Four lanes in each of the first four words, and the last lane alone.",
+        "for { let i := 0 } lt(i, 128) { i := add(i, 32) } {",
+        "let word := reverse(mload(add(source, i)))",
+        "let lane := shl(2, i)",
+    ]
+    for lane, shift in enumerate((192, 128, 64, 0)):
+        where = "lane" if lane == 0 else f"add(lane, {32 * lane})"
+        value = f"shr({shift}, word)" if shift else "word"
+        value = value if shift == 192 else f"and({value}, 0x{LANE:x})"
+        lines.append(f"mstore({where}, xor(mload({where}), mul({value}, 0x{COPIES:x})))")
+    lines += [
+        "}",
+        f"mstore(0x200, xor(mload(0x200), mul(shr(192, reverse(mload(add(source, 128)))), 0x{COPIES:x})))",
+        "permute()",
+        "}",
+        "",
+        "// Writes the output over the message. Each block ends with 24 bytes that the next one replaces.",
+        f"let out := 0x{MESSAGE:03x}",
+        "for { let i := 0 } lt(i, blocks) { i := add(i, 1) } {",
+        "if i { permute() }",
+        "for { let j := 0 } lt(j, 160) { j := add(j, 32) } {",
+        "let lane := shl(2, j)",
+        "mstore(",
+        "add(out, j),",
+        "reverse(",
+        "or(",
+        f"or(and(mload(lane), 0x{LANE << 192:064x}), and(mload(add(lane, 32)), 0x{LANE << 128:048x})),",
+        f"or(and(mload(add(lane, 64)), 0x{LANE << 64:032x}), and(mload(add(lane, 96)), 0x{LANE:x}))",
+        ")",
+        ")",
+        ")",
+        "}",
+        "out := add(out, 136)",
+        "}",
+        f"return(0x{MESSAGE:03x}, mul(blocks, 136))",
+    ]
+    return lines
+
+
+def main():
+    text = HEADER + "\n" + "\n".join(indent(body(), 3)) + "\n        }\n    }\n}\n"
+    if "--check" in sys.argv[1:]:
+        # forge fmt changes only the layout.
+        same = "".join(TARGET.read_text(encoding="utf-8").split()) == "".join(text.split())
+        print("Shake256.sol matches the script" if same else "Shake256.sol differs from the script")
+        sys.exit(0 if same else 1)
+    TARGET.parent.mkdir(parents=True, exist_ok=True)
+    TARGET.write_text(text, encoding="utf-8", newline="\n")
+
+
+if __name__ == "__main__":
+    main()
