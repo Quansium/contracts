@@ -1,0 +1,16 @@
+{
+  "name": "quansium-testnet",
+  "private": true,
+  "description": "Deployment of the account contracts on Elysium testnet and a command line account",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node local-test.mjs"
+  },
+  "dependencies": {
+    "@quansium/core": "0.1.0"
+  }
+}

@@ -35,6 +35,14 @@ jobs:
         run: forge build --deny warnings
       - name: Test
         run: forge test
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: Test the scripts for the testnet on a local node
+        working-directory: testnet
+        run: |
+          npm ci --ignore-scripts
+          npm test
 
   stylus:
     runs-on: ubuntu-24.04

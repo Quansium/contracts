@@ -15,3 +15,5 @@ benchmarks/vectors/generated/
 benchmarks/solidity/third_party/
 lib/
 test/vectors/generated/
+node_modules/
+testnet/deployment.json
