@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fetches the test library and the test vectors of Core at pinned commits.
+# Fetches the test library, the test vectors of Core and the code of the EntryPoint, all pinned.
 # They are used only by the tests and are not part of the contracts.
 set -euo pipefail
 
@@ -23,3 +23,5 @@ pin lib/forge-std https://github.com/foundry-rs/forge-std bf647bd6046f2f7da30d0c
 # Core 0.1.0
 pin lib/core https://github.com/Quansium/core 49f019e882040e3c1d7ea812dbc5b620e8c8d230
 python3 scripts/split_vectors.py lib/core test/vectors/generated
+# Code of the EntryPoint 0.9 on Elysium testnet
+python3 scripts/fetch_entrypoint.py test/vectors/generated/entrypoint.json
