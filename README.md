@@ -2,7 +2,7 @@
 
 Smart accounts and on-chain verifiers for [Quansium](https://github.com/Quansium), a post-quantum security project built for Elysium.
 
-The account contracts are under development. The account, its factory and both verifiers are written. They have been tried only in tests and on a local network. The measurements in `benchmarks` support the choice of a verifier and are not production code.
+The account contracts are under development. The account, its factory and both verifiers are written. An account has been created, used and asked for recovery on Elysium testnet with the [scripts in `testnet`](testnet). Nothing is deployed on mainnet. The measurements in `benchmarks` support the choice of a verifier and are not production code.
 
 ## Contents
 
