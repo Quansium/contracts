@@ -3,12 +3,12 @@ pragma solidity 0.8.37;
 
 import {QuansiumAccount} from "../src/QuansiumAccount.sol";
 import {AccountProxy} from "../src/AccountProxy.sol";
-import {ISlhDsaSha2192sVerifier} from "../src/interfaces/ISlhDsaSha2192sVerifier.sol";
 import {PackedUserOperation} from "../src/interfaces/PackedUserOperation.sol";
 import {MlDsa65Verifier} from "../src/mldsa/MlDsa65Verifier.sol";
+import {SlhDsaSha2192sVerifier} from "../src/slhdsa/SlhDsaSha2192sVerifier.sol";
 import {Vectors} from "./Vectors.sol";
 
-/// Accounts with the real ML-DSA-65 verifier and signatures of Core 0.1.0.
+/// Accounts with the real verifiers and signatures of Core 0.1.0.
 contract AccountCoreTest is Vectors {
     address private constant ENTRY_POINT = 0x433709009B8330FDa32311DF1C2AFA402eD8D009;
 
@@ -16,11 +16,18 @@ contract AccountCoreTest is Vectors {
 
     function setUp() public {
         vm.setEvmVersion("osaka");
-        implementation = new QuansiumAccount(new MlDsa65Verifier(), ISlhDsaSha2192sVerifier(address(0)));
+        implementation = new QuansiumAccount(new MlDsa65Verifier(), new SlhDsaSha2192sVerifier());
     }
 
     /// Puts an account with the key of the vector at the address that Core signed for.
-    function place(string memory json) private returns (QuansiumAccount account) {
+    function place(string memory json) private returns (QuansiumAccount) {
+        return place(json, word(json, ".commitment"), "");
+    }
+
+    function place(string memory json, bytes32 accountKey, bytes memory recoveryKey)
+        private
+        returns (QuansiumAccount account)
+    {
         address location = addressValue(json, ".account");
         vm.chainId(chainId(json));
         vm.etch(location, address(new AccountProxy(address(implementation))).code);
@@ -30,7 +37,7 @@ contract AccountCoreTest is Vectors {
             bytes32(uint256(uint160(address(implementation))))
         );
         account = QuansiumAccount(location);
-        account.initialize(word(json, ".commitment"), "");
+        account.initialize(accountKey, recoveryKey);
     }
 
     function signedOperation(string memory json) private pure returns (PackedUserOperation memory result) {
@@ -86,5 +93,22 @@ contract AccountCoreTest is Vectors {
             ++checked;
         }
         assertGt(checked, 0);
+    }
+
+    function test_a_recovery_request_signed_by_core_replaces_the_key() public {
+        string memory json = load("recovery-signatures", 0);
+        bytes32 newKey = word(json, ".newCommitment");
+        bytes memory signature = hexValue(json, ".signature");
+        QuansiumAccount account = place(json, keccak256("lost"), hexValue(json, ".recoveryPublicKey"));
+
+        vm.expectRevert(QuansiumAccount.InvalidRecoverySignature.selector);
+        account.requestRecovery(0, ~newKey, signature);
+        uint256 gas = gasleft();
+        account.requestRecovery(0, newKey, signature);
+        // The limit of a transaction is 32 million gas. Its calldata needs less than 300,000.
+        assertLt(gas - gasleft(), 22_000_000);
+        vm.warp(block.timestamp + 7 days);
+        account.completeRecovery();
+        assertEq(account.accountKey(), newKey);
     }
 }

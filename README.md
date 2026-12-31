@@ -2,7 +2,7 @@
 
 Smart accounts and on-chain verifiers for [Quansium](https://github.com/Quansium), a post-quantum security project built for Elysium.
 
-The account contracts are under development. The account, its factory and the ML-DSA-65 verifier are written. The verifier of recovery requests follows. The measurements in `benchmarks` support the choice of a verifier and are not production code.
+The account contracts are under development. The account, its factory and both verifiers are written. They are not deployed yet. The measurements in `benchmarks` support the choice of a verifier and are not production code.
 
 ## Contents
 
@@ -28,11 +28,12 @@ The contracts follow the [design of accounts](https://github.com/Quansium/docs/b
 | [`AccountProxy.sol`](src/AccountProxy.sol), [`ImplementationSlot.sol`](src/ImplementationSlot.sol) | Proxy of an account and the slot of its implementation | ERC-1967 and ERC-1822 |
 | [`AccountKeys.sol`](src/AccountKeys.sol) | Commitment of the account key, identifier of the recovery key and salt of the address | [Account keys](https://github.com/Quansium/docs/blob/main/specs/account-keys.md) |
 | [`AccountSignatures.sol`](src/AccountSignatures.sol) | Contexts, encoding of user operations and verification of the signature field | [Account signatures](https://github.com/Quansium/docs/blob/main/specs/account-signatures.md) |
-| [`Sha512.sol`](src/Sha512.sol) | SHA-512, which RFC 10073 needs | FIPS 180-4 |
+| [`Sha512.sol`](src/Sha512.sol) | SHA-512, for RFC 10073 and for SLH-DSA | FIPS 180-4 |
 | [`mldsa`](src/mldsa) | ML-DSA-65 verifier, with its origin, license and tests | FIPS 204 and FIPS 202 |
+| [`slhdsa`](src/slhdsa) | SLH-DSA-SHA2-192s verifier for recovery requests, with its origin, license and tests | FIPS 205 |
 | [`interfaces`](src/interfaces) | Interfaces of the two verifiers and the user operation of ERC-4337 | |
 
-The tests read the vectors of the released [Core 0.1.0](https://github.com/Quansium/core/releases/tag/v0.1.0) and need Foundry 1.10.1 and Python 3. `fetch-test-inputs.sh` also reads the code of the EntryPoint 0.9 from Elysium testnet and compares it with a pinned digest, so the accounts are tested with the contract that is deployed there. The tests of `AccountSignatures` and most tests of the account use a stand-in for the ML-DSA-65 verifier, and the tests of the verifier and `AccountCore.t.sol` check signatures of Core with both components. Recovery requests are tested with a stand-in for the SLH-DSA-SHA2-192s verifier until that verifier is added.
+The tests read the vectors of the released [Core 0.1.0](https://github.com/Quansium/core/releases/tag/v0.1.0) and need Foundry 1.10.1 and Python 3. `fetch-test-inputs.sh` also reads the code of the EntryPoint 0.9 from Elysium testnet and compares it with a pinned digest, so the accounts are tested with the contract that is deployed there. The tests of `AccountSignatures` and most tests of the account use a stand-in for the ML-DSA-65 verifier, and the tests of the verifiers and `AccountCore.t.sol` check signatures and recovery requests of Core with the real verifiers.
 
 ```sh
 ./scripts/fetch-test-inputs.sh
@@ -107,4 +108,4 @@ Quansium is an independent project. It is not affiliated with, endorsed by or sp
 
 ## License
 
-Licensed under the [Apache License, Version 2.0](LICENSE), except for two files in `src/mldsa` that are derived from ETHDILITHIUM and stay under the [MIT License](src/mldsa/LICENSE). Other third-party code is fetched from its own repositories and keeps its own license.
+Licensed under the [Apache License, Version 2.0](LICENSE), except for files that are derived from other projects and stay under the MIT License: two files in `src/mldsa` from ETHDILITHIUM ([license](src/mldsa/LICENSE)) and the verifier in `src/slhdsa` from slhdsa-solidity ([license](src/slhdsa/LICENSE)). Other third-party code is fetched from its own repositories and keeps its own license.

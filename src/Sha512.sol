@@ -29,16 +29,7 @@ library Sha512 {
     function hash(bytes memory message) internal pure returns (bytes memory digest) {
         bytes memory padded = pad(message);
         bytes memory k = K;
-        uint256[8] memory state = [
-            uint256(0x6a09e667f3bcc908),
-            0xbb67ae8584caa73b,
-            0x3c6ef372fe94f82b,
-            0xa54ff53a5f1d36f1,
-            0x510e527fade682d1,
-            0x9b05688c2b3e6c1f,
-            0x1f83d9abfb41bd6b,
-            0x5be0cd19137e2179
-        ];
+        uint256[8] memory state = initialState();
         uint256[80] memory w;
         for (uint256 offset = 0; offset < padded.length; offset += 128) {
             schedule(padded, offset, w);
@@ -53,6 +44,24 @@ library Sha512 {
         }
     }
 
+    /// Round constants, 8 bytes each.
+    function roundConstants() internal pure returns (bytes memory) {
+        return K;
+    }
+
+    function initialState() internal pure returns (uint256[8] memory) {
+        return [
+            uint256(0x6a09e667f3bcc908),
+            0xbb67ae8584caa73b,
+            0x3c6ef372fe94f82b,
+            0xa54ff53a5f1d36f1,
+            0x510e527fade682d1,
+            0x9b05688c2b3e6c1f,
+            0x1f83d9abfb41bd6b,
+            0x5be0cd19137e2179
+        ];
+    }
+
     function pad(bytes memory message) private pure returns (bytes memory) {
         uint256 length = message.length;
         uint256 zeros = (239 - (length % 128)) % 128;
@@ -63,7 +72,7 @@ library Sha512 {
 
     /// Expands one block into 80 words. A rotation of a 64 bit word x is taken
     /// from x | x << 64, and bits above 64 are cleared once per word.
-    function schedule(bytes memory padded, uint256 offset, uint256[80] memory w) private pure {
+    function schedule(bytes memory padded, uint256 offset, uint256[80] memory w) internal pure {
         assembly ("memory-safe") {
             let chunk := add(add(padded, 32), offset)
             for { let t := 0 } lt(t, 16) { t := add(t, 1) } {
@@ -82,7 +91,8 @@ library Sha512 {
         }
     }
 
-    function compress(uint256[8] memory state, uint256[80] memory w, bytes memory k) private pure {
+    /// Processes the block that `schedule` expanded.
+    function compress(uint256[8] memory state, uint256[80] memory w, bytes memory k) internal pure {
         assembly ("memory-safe") {
             let a := mload(state)
             let b := mload(add(state, 0x20))

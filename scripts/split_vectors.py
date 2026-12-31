@@ -2,10 +2,11 @@
 
     python3 split_vectors.py CORE TARGET
 
-CORE is a copy of the Core repository. Its data for the tests of ML-DSA-65 is
-added too: the ACVP tests of NIST and the ML-DSA-65 component of the example of
-RFC 10073, with the public keys expanded by the reference implementation of
-Core. Outputs of SHAKE256 come from hashlib.
+CORE is a copy of the Core repository. Its data for the tests of the signature
+algorithms is added too: the ACVP tests of NIST for ML-DSA-65 and
+SLH-DSA-SHA2-192s and the ML-DSA-65 component of the example of RFC 10073. The
+reference implementation of Core expands the public keys of ML-DSA-65. Outputs
+of SHAKE256 come from hashlib.
 
 Foundry copies a whole JSON file into memory for every value it reads, which
 does not work for files of 2 MB. The values stay the same, except that byte
@@ -19,8 +20,8 @@ import re
 import runpy
 import sys
 
-FILES = {"keys": "account-keys-v1.json", "signatures": "account-signatures-v1.json"}
-DECIMAL = {"chainId"}
+FILES = {"keys": "account-keys-v1.json", "signatures": "account-signatures-v1.json", "recovery": "recovery-request-v1.json"}
+DECIMAL = {"chainId", "counter"}
 TEXT = {"comment", "purpose", "reason"}
 
 
@@ -42,9 +43,9 @@ def test_data(core, name):
     return [line for line in path.read_text(encoding="utf-8").splitlines() if not line.startswith("#")]
 
 
-def acvp_cases(core, expand):
-    """The tests of NIST ACVP for the verification of ML-DSA-65."""
-    for line in test_data(core, "acvp-mldsa65-sigver.txt"):
+def acvp_cases(core, name, expand=bytes):
+    """The tests of NIST ACVP for the verification of one parameter set."""
+    for line in test_data(core, name):
         number, result, key, message, context, signature = line.split()
         yield {
             "comment": f"tcId {number}",
@@ -103,7 +104,8 @@ def main():
                 path.write_text(json.dumps(prefix(case)), encoding="utf-8")
     expand = runpy.run_path(str(core / "reference" / "expanded_key.py"))["expanded_key"]
     generated = {
-        "acvp": acvp_cases(core, expand),
+        "acvp": acvp_cases(core, "acvp-mldsa65-sigver.txt", expand),
+        "slhdsa": acvp_cases(core, "acvp-slhdsa-sha2-192s-sigver.txt"),
         "rfc10073": rfc10073_cases(core, expand),
         "shake256": shake256_cases(),
     }
