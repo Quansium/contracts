@@ -2,14 +2,14 @@
 
 Smart accounts and on-chain verifiers for [Quansium](https://github.com/Quansium), a post-quantum security project built for Elysium.
 
-The account contracts are under development. The first parts check the hybrid signatures of an account, including an ML-DSA-65 verifier. The measurements in `benchmarks` support the choice of a verifier and are not production code.
+The account contracts are under development. The account, its factory and the ML-DSA-65 verifier are written. The verifier of recovery requests follows. The measurements in `benchmarks` support the choice of a verifier and are not production code.
 
 ## Contents
 
 | Path | Description |
 | --- | --- |
-| [`src`](src) | Account contracts: key commitments and hybrid signatures of ML-DSA-65 and ECDSA P-256 |
-| [`test`](test) | Tests of the account contracts with the test vectors of Core |
+| [`src`](src) | Account contracts: account, factory and hybrid signatures of ML-DSA-65 and ECDSA P-256 |
+| [`test`](test) | Tests of the account contracts with the test vectors of Core and the code of the EntryPoint 0.9 |
 | [`scripts`](scripts) | Preparation of the test inputs |
 | [`benchmarks/stylus`](benchmarks/stylus) | ML-DSA and SLH-DSA verifiers compiled to WebAssembly for Stylus |
 | [`benchmarks/solidity`](benchmarks/solidity) | Gas meter, composite signature verifier, SHA-512 and pinned third-party Solidity verifiers |
@@ -23,13 +23,16 @@ The contracts follow the [design of accounts](https://github.com/Quansium/docs/b
 
 | File | Content | Specification |
 | --- | --- | --- |
+| [`QuansiumAccount.sol`](src/QuansiumAccount.sol) | Account: validation, calls, keys, recovery, upgrades and message signatures | [Accounts and contracts](https://github.com/Quansium/docs/blob/main/architecture/accounts.md) |
+| [`AccountFactory.sol`](src/AccountFactory.sol) | Creates accounts at addresses that commit to their initial keys | [Account keys](https://github.com/Quansium/docs/blob/main/specs/account-keys.md) |
+| [`AccountProxy.sol`](src/AccountProxy.sol), [`ImplementationSlot.sol`](src/ImplementationSlot.sol) | Proxy of an account and the slot of its implementation | ERC-1967 and ERC-1822 |
 | [`AccountKeys.sol`](src/AccountKeys.sol) | Commitment of the account key, identifier of the recovery key and salt of the address | [Account keys](https://github.com/Quansium/docs/blob/main/specs/account-keys.md) |
 | [`AccountSignatures.sol`](src/AccountSignatures.sol) | Contexts, encoding of user operations and verification of the signature field | [Account signatures](https://github.com/Quansium/docs/blob/main/specs/account-signatures.md) |
 | [`Sha512.sol`](src/Sha512.sol) | SHA-512, which RFC 10073 needs | FIPS 180-4 |
 | [`mldsa`](src/mldsa) | ML-DSA-65 verifier, with its origin, license and tests | FIPS 204 and FIPS 202 |
-| [`IMlDsa65Verifier.sol`](src/interfaces/IMlDsa65Verifier.sol) | Interface through which accounts call an ML-DSA-65 verifier | |
+| [`interfaces`](src/interfaces) | Interfaces of the two verifiers and the user operation of ERC-4337 | |
 
-The tests read the vectors of the released [Core 0.1.0](https://github.com/Quansium/core/releases/tag/v0.1.0) and need Foundry 1.10.1 and Python 3. The tests of `AccountSignatures` use a stand-in for the ML-DSA-65 verifier, and the tests of the verifier check the same signatures with both components.
+The tests read the vectors of the released [Core 0.1.0](https://github.com/Quansium/core/releases/tag/v0.1.0) and need Foundry 1.10.1 and Python 3. `fetch-test-inputs.sh` also reads the code of the EntryPoint 0.9 from Elysium testnet and compares it with a pinned digest, so the accounts are tested with the contract that is deployed there. The tests of `AccountSignatures` and most tests of the account use a stand-in for the ML-DSA-65 verifier, and the tests of the verifier and `AccountCore.t.sol` check signatures of Core with both components. Recovery requests are tested with a stand-in for the SLH-DSA-SHA2-192s verifier until that verifier is added.
 
 ```sh
 ./scripts/fetch-test-inputs.sh
