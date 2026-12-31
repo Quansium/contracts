@@ -2,7 +2,7 @@
 
 Smart accounts and on-chain verifiers for [Quansium](https://github.com/Quansium), a post-quantum security project built for Elysium.
 
-The account contracts are under development. The account, its factory and both verifiers are written. They are not deployed yet. The measurements in `benchmarks` support the choice of a verifier and are not production code.
+The account contracts are under development. The account, its factory and both verifiers are written. They have been tried only in tests and on a local network. The measurements in `benchmarks` support the choice of a verifier and are not production code.
 
 ## Contents
 
@@ -11,6 +11,7 @@ The account contracts are under development. The account, its factory and both v
 | [`src`](src) | Account contracts: account, factory and hybrid signatures of ML-DSA-65 and ECDSA P-256 |
 | [`test`](test) | Tests of the account contracts with the test vectors of Core and the code of the EntryPoint 0.9 |
 | [`scripts`](scripts) | Preparation of the test inputs |
+| [`testnet`](testnet) | Deployment on Elysium testnet and an account on the command line |
 | [`benchmarks/stylus`](benchmarks/stylus) | ML-DSA and SLH-DSA verifiers compiled to WebAssembly for Stylus |
 | [`benchmarks/solidity`](benchmarks/solidity) | Gas meter, composite signature verifier, SHA-512 and pinned third-party Solidity verifiers |
 | [`benchmarks/vectors`](benchmarks/vectors) | Preparation of NIST ACVP vectors, RFC 10073 vectors and measurement samples |
