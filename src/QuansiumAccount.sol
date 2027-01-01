@@ -169,8 +169,15 @@ contract QuansiumAccount {
 
     // Configuration, signed with the purpose for configuration changes
 
-    /// Replaces the account key at once.
+    /// Replaces the account key at once and cancels every pending change, so nothing that a holder of the old key
+    /// requested takes effect later. The recovery key stays.
     function rotateAccountKey(bytes32 newAccountKey) external onlyEntryPoint {
+        State storage state = _state();
+        if (state.recovery.readyAt != 0) {
+            _clearRecovery(state);
+            ++state.recoveryCounter;
+        }
+        _clearUpgradeAndDelayChange(state);
         _setAccountKey(newAccountKey);
     }
 
@@ -292,12 +299,7 @@ contract QuansiumAccount {
         bytes32 newAccountKey = state.recovery.accountKey;
         delete state.recovery;
         ++state.recoveryCounter;
-        if (state.upgrade.readyAt != 0) {
-            _clearUpgrade(state);
-        }
-        if (state.delayChange.readyAt != 0) {
-            _clearDelayChange(state);
-        }
+        _clearUpgradeAndDelayChange(state);
         emit RecoveryCompleted(newAccountKey);
         _setAccountKey(newAccountKey);
     }
@@ -469,6 +471,15 @@ contract QuansiumAccount {
     function _clearDelayChange(State storage state) private {
         emit DelayChangeCancelled(state.delayChange.delay);
         delete state.delayChange;
+    }
+
+    function _clearUpgradeAndDelayChange(State storage state) private {
+        if (state.upgrade.readyAt != 0) {
+            _clearUpgrade(state);
+        }
+        if (state.delayChange.readyAt != 0) {
+            _clearDelayChange(state);
+        }
     }
 
     function _readyAt(State storage state) private view returns (uint64) {

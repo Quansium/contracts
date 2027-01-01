@@ -31,6 +31,7 @@ interface IEntryPoint {
     function depositTo(address account) external payable;
     function withdrawTo(address payable withdrawAddress, uint256 withdrawAmount) external;
     function senderCreator() external view returns (address);
+    function getUserOpHash(PackedUserOperation calldata userOp) external view returns (bytes32);
 }
 
 /// Contract that the accounts call.
