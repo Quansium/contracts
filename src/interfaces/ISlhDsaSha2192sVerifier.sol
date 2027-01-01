@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-pragma solidity 0.8.37;
+pragma solidity 0.8.39;
 
 /// Verifier of SLH-DSA-SHA2-192s signatures as defined in FIPS 205. Accounts use it only for recovery requests.
 interface ISlhDsaSha2192sVerifier {

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Derived from slhdsa-solidity, Copyright (c) 2026 SKALE Labs. See README.md in this directory for the changes.
-pragma solidity 0.8.37;
+pragma solidity 0.8.39;
 
 import {Sha512} from "../Sha512.sol";
 import {ISlhDsaSha2192sVerifier} from "../interfaces/ISlhDsaSha2192sVerifier.sol";

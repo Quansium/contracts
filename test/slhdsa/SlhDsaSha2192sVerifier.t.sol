@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-pragma solidity 0.8.37;
+pragma solidity 0.8.39;
 
 import {SlhDsaSha2192sVerifier} from "../../src/slhdsa/SlhDsaSha2192sVerifier.sol";
 import {Vectors} from "../Vectors.sol";

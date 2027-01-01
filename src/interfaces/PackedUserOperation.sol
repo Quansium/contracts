@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-pragma solidity 0.8.37;
+pragma solidity 0.8.39;
 
 /// User operation as the EntryPoint passes it to an account, as defined in ERC-4337.
 struct PackedUserOperation {

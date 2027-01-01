@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-pragma solidity 0.8.37;
+pragma solidity 0.8.39;
 
 /// Storage slot of ERC-1967 that holds the implementation of a proxy.
 library ImplementationSlot {

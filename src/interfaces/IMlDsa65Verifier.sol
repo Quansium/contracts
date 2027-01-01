@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-pragma solidity 0.8.37;
+pragma solidity 0.8.39;
 
 /// Verifier of ML-DSA-65 signatures as defined in FIPS 204. Accounts call every verifier through this interface.
 interface IMlDsa65Verifier {

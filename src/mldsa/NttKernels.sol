@@ -6,7 +6,7 @@
 // from ZKNOX_NTT_dilithium_mont.sol of
 // ZKNoxHQ/ETHDILITHIUM at commit d46aa70004de4ef9cd39c37a14154189d258495a. The bodies of the functions are unchanged.
 // See README.md for the changes and LICENSE for the license.
-pragma solidity 0.8.37;
+pragma solidity 0.8.39;
 
 uint256 constant _QINV = 4236238847; // -q^-1 mod 2^32
 uint256 constant _M32 = 0x00000000ffffffff00000000ffffffff00000000ffffffff00000000ffffffff;
