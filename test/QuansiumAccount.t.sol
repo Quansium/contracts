@@ -171,6 +171,44 @@ contract QuansiumAccountTest is AccountFixture {
         }
     }
 
+    /// Two operations have the same message exactly when they have the same hash in the EntryPoint, so nobody can
+    /// change a field that the EntryPoint covers and keep the signature of the owner.
+    function testFuzz_the_message_covers_what_the_entry_point_covers(
+        PackedUserOperation memory operation,
+        bytes memory paymasterData,
+        bytes memory first,
+        bytes memory second,
+        uint8 kind
+    ) public view {
+        vm.assume(first.length <= type(uint16).max && second.length <= type(uint16).max);
+        // The EntryPoint treats the prefix 0x7702 as a delegation of the sender.
+        operation.initCode = bytes.concat(bytes1(0xff), operation.initCode);
+        bytes memory front = bytes.concat(new bytes(52), paymasterData);
+        operation.paymasterAndData = withPaymasterSignature(front, first);
+        bytes32 hash = ENTRY_POINT.getUserOpHash(operation);
+        bytes32 message = keccak256(harness.operationMessage(address(ENTRY_POINT), operation));
+
+        kind %= 9;
+        if (kind == 0) operation.paymasterAndData = withPaymasterSignature(front, second);
+        if (kind == 1) operation.paymasterAndData = withPaymasterSignature(bytes.concat(front, second), first);
+        if (kind == 2) operation.paymasterAndData = bytes.concat(front, second);
+        if (kind == 3) operation.nonce ^= 1;
+        if (kind == 4) operation.accountGasLimits ^= bytes32(uint256(1));
+        if (kind == 5) operation.preVerificationGas ^= 1;
+        if (kind == 6) operation.gasFees ^= bytes32(uint256(1));
+        if (kind == 7) operation.initCode = bytes.concat(operation.initCode, second);
+        if (kind == 8) operation.callData = bytes.concat(operation.callData, second);
+        bool sameHash = ENTRY_POINT.getUserOpHash(operation) == hash;
+        bool sameMessage = keccak256(harness.operationMessage(address(ENTRY_POINT), operation)) == message;
+        assertEq(sameMessage, sameHash);
+    }
+
+    function withPaymasterSignature(bytes memory front, bytes memory signature) private pure returns (bytes memory) {
+        // The length was checked by the caller.
+        // forge-lint: disable-next-line(unsafe-typecast)
+        return abi.encodePacked(front, signature, uint16(signature.length), bytes8(0x22e325a297439656));
+    }
+
     // Calls
 
     function test_a_batch_makes_its_calls_in_order() public {
@@ -236,6 +274,49 @@ contract QuansiumAccountTest is AccountFixture {
 
         assertFalse(runAs(other, account, abi.encodeCall(QuansiumAccount.rotateAccountKey, (0))));
         assertEq(failure(), abi.encodeWithSelector(QuansiumAccount.InvalidAccountKey.selector));
+    }
+
+    /// A holder of the old key may have requested changes, so none of them takes effect after the rotation.
+    function test_rotation_cancels_every_pending_change() public {
+        QuansiumAccount account = deployed(recoveryKey);
+        address next = address(newImplementation());
+        assertTrue(run(account, abi.encodeCall(QuansiumAccount.requestUpgrade, (next))));
+        assertTrue(run(account, abi.encodeCall(QuansiumAccount.requestDelayChange, (3 days))));
+        bytes memory signature = recoverySignature(address(account), 0, other.commitment);
+        account.requestRecovery(0, other.commitment, signature);
+
+        Signer memory fresh = signer("fresh");
+        assertTrue(run(account, abi.encodeCall(QuansiumAccount.rotateAccountKey, (fresh.commitment))));
+        assertTrue(emitted(address(account), QuansiumAccount.RecoveryCancelled.selector, other.commitment));
+        assertTrue(
+            emitted(address(account), QuansiumAccount.UpgradeCancelled.selector, bytes32(uint256(uint160(next))))
+        );
+        (, uint256 readyAt) = account.pendingDelayChange();
+        assertEq(readyAt, 0);
+
+        vm.warp(START + 30 days);
+        vm.expectRevert(QuansiumAccount.NothingPending.selector);
+        account.completeRecovery();
+        vm.expectRevert(QuansiumAccount.NothingPending.selector);
+        account.completeUpgrade();
+        vm.expectRevert(QuansiumAccount.NothingPending.selector);
+        account.completeDelayChange();
+        assertEq(account.accountKey(), fresh.commitment);
+        assertEq(account.implementation(), address(implementation));
+        assertEq(account.delay(), 7 days);
+        assertEq(account.recoveryKey(), recoveryKey);
+
+        // The cancelled recovery request cannot be submitted again.
+        assertEq(account.recoveryCounter(), 1);
+        vm.expectRevert(QuansiumAccount.InvalidRecoveryCounter.selector);
+        account.requestRecovery(0, other.commitment, signature);
+    }
+
+    function test_rotation_without_pending_changes_keeps_the_counter() public {
+        QuansiumAccount account = deployed(recoveryKey);
+        assertTrue(run(account, abi.encodeCall(QuansiumAccount.rotateAccountKey, (other.commitment))));
+        assertEq(account.recoveryCounter(), 0);
+        requestRecovery(account);
     }
 
     function test_the_recovery_key_is_added_replaced_and_removed() public {
@@ -367,6 +448,16 @@ contract QuansiumAccountTest is AccountFixture {
         vm.warp(START + 8 days);
         vm.expectRevert(QuansiumAccount.NothingPending.selector);
         account.completeRecovery();
+    }
+
+    /// The owner makes a signed request invalid without another recovery key.
+    function test_registering_the_same_recovery_key_invalidates_signed_requests() public {
+        QuansiumAccount account = deployed(recoveryKey);
+        bytes memory signature = recoverySignature(address(account), 0, other.commitment);
+        assertTrue(run(account, abi.encodeCall(QuansiumAccount.setRecoveryKey, (recoveryKey))));
+        assertEq(account.recoveryKey(), recoveryKey);
+        vm.expectRevert(QuansiumAccount.InvalidRecoveryCounter.selector);
+        account.requestRecovery(0, other.commitment, signature);
     }
 
     function test_recovery_cancels_the_other_changes() public {

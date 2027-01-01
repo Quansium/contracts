@@ -34,6 +34,8 @@ The contracts follow the [design of accounts](https://github.com/Quansium/docs/b
 | [`slhdsa`](src/slhdsa) | SLH-DSA-SHA2-192s verifier for recovery requests, with its origin, license and tests | FIPS 205 |
 | [`interfaces`](src/interfaces) | Interfaces of the two verifiers and the user operation of ERC-4337 | |
 
+The project reviewed the contracts in an [internal security review](security-review.md). It is not an external audit.
+
 The tests read the vectors of the released [Core 0.1.0](https://github.com/Quansium/core/releases/tag/v0.1.0) and need Foundry 1.10.1 and Python 3. `fetch-test-inputs.sh` also reads the code of the EntryPoint 0.9 from Elysium testnet and compares it with a pinned digest, so the accounts are tested with the contract that is deployed there. The tests of `AccountSignatures` and most tests of the account use a stand-in for the ML-DSA-65 verifier, and the tests of the verifiers and `AccountCore.t.sol` check signatures and recovery requests of Core with the real verifiers.
 
 ```sh
