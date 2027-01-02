@@ -87,6 +87,8 @@ try {
   assert.equal(await balance(RECIPIENT), 2n * 10n ** 15n);
   // depositTo(address) of the EntryPoint for the account itself
   run('account.mjs', 'call', ENTRY_POINT, '0xb760faf9' + account.slice(2).padStart(64, '0'), '0.002', '--send');
+  // A long operation needs more gas for its validation.
+  run('account.mjs', 'call', RECIPIENT, '0x' + 'a5'.repeat(4_000), '0', '--send');
   run('account.mjs', 'rotate', '--send');
   assert.match(run('account.mjs', 'status'), /phrase 1, key 1/);
   run('account.mjs', 'send', RECIPIENT, '0.001', '--send');

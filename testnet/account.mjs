@@ -41,8 +41,12 @@ const USAGE = `Usage: node account.mjs COMMAND [VALUES] [--send]
 
 Without --send, a command only shows what it would cost.`;
 
-// Gas for the validation of an operation. The first one also creates the account.
-const VERIFICATION_GAS = 1_800_000n;
+// Gas for the validation of an operation, and for each byte of its encoding, which the account hashes. The first
+// operation also creates the account.
+const VERIFICATION_GAS = 1_500_000n;
+const VERIFICATION_GAS_PER_BYTE = 430n;
+// Length of the encoding without `initCode` and `callData`.
+const ENCODING = 161;
 const CREATION_GAS = 300_000n;
 // Gas of the EntryPoint that the limits of an operation do not cover, besides the calldata.
 const OVERHEAD_GAS = 60_000n;
@@ -136,12 +140,14 @@ function handleOps(operation, signature, beneficiary) {
 
 /** Signs an operation of the account and sends it to the EntryPoint with a transaction of the keystore. */
 async function operate(name, purpose, callData, callGas) {
+  const initCode = deployed ? new Uint8Array() : concat(bytes(FACTORY), factoryCall('createAccount', number(initialKey), recoveryKey));
+  const encodingGas = VERIFICATION_GAS_PER_BYTE * BigInt(ENCODING + initCode.length + callData.length);
   const operation = {
     sender: bytes(ACCOUNT),
     nonce: await call(ENTRY_POINT, concat(GET_NONCE, encode(ACCOUNT, 0n))),
-    initCode: deployed ? new Uint8Array() : concat(bytes(FACTORY), factoryCall('createAccount', number(initialKey), recoveryKey)),
+    initCode,
     callData,
-    accountGasLimits: pair(VERIFICATION_GAS + (deployed ? 0n : CREATION_GAS), callGas),
+    accountGasLimits: pair(VERIFICATION_GAS + encodingGas + (deployed ? 0n : CREATION_GAS), callGas),
     preVerificationGas: word(0),
     gasFees: pair(0, await maxFee()),
     paymasterAndData: new Uint8Array(),
