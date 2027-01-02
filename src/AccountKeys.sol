@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-pragma solidity 0.8.37;
+pragma solidity 0.8.39;
 
 /// Commitments and identifiers of the keys of an account, version 1 of the specification of account keys.
 library AccountKeys {

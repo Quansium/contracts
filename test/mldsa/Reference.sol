@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-pragma solidity 0.8.37;
+pragma solidity 0.8.39;
 
 /// Steps of ML-DSA-65 written from FIPS 204 in the simplest form, one coefficient at a time. The tests compare the
 /// kernels with them. Polynomials are arrays of 256 coefficients from 0 to q - 1.

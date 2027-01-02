@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-pragma solidity 0.8.37;
+pragma solidity 0.8.39;
 
 import {AccountSignatures} from "../src/AccountSignatures.sol";
 import {PackedUserOperation} from "../src/interfaces/PackedUserOperation.sol";

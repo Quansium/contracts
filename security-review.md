@@ -7,7 +7,7 @@ This review was made inside the project on 1 January 2027, after the first trial
 | Number | Finding | Risk | Result |
 | --- | --- | --- | --- |
 | 1 | A rotation of the account key left pending changes in place | A party with a copy of the old key requests an upgrade to its own code. The owner rotates the key after a suspected leak, and any party can still complete the upgrade after the delay. | Fixed. The rotation cancels every pending change, [decision 0091](https://github.com/Quansium/docs/blob/main/decisions/0091-rotation-cancels-pending-changes.md). |
-| 2 | Solidity 0.8.37 has two known bugs in optimizer steps that this build uses | The compiler could remove a necessary write to memory or read an outdated value. Loops in inline assembly, as in the verifiers, are the more likely place. | No effect found, see [compiler](#compiler). An update of the compiler is open. |
+| 2 | Solidity 0.8.37 has two known bugs in optimizer steps that this build uses | The compiler could remove a necessary write to memory or read an outdated value. Loops in inline assembly, as in the verifiers, are the more likely place. | No effect found. The update to 0.8.39 fixes one of them, see [compiler](#compiler). |
 | 3 | A recovery request that was signed but never submitted stays valid | A forgotten request could be submitted years later | Documented in the [specification](https://github.com/Quansium/docs/blob/main/specs/recovery-request.md#counter), with the way to make it invalid |
 | 4 | A pending change that is ready does not expire | A forgotten upgrade can be completed by any party at a later time | Documented as a [limitation](https://github.com/Quansium/docs/blob/main/architecture/accounts.md#known-limitations). The wallet has to warn about it. |
 | 5 | The implementation does not work for an externally owned account that delegates to it through EIP-7702 | Any party could set the keys of such an account | Documented as a limitation. Accounts of the factory are not affected. |
@@ -52,7 +52,10 @@ The [list of known bugs](https://docs.soliditylang.org/en/latest/bugs.html) name
 | `YulOptimizerKnowledgeBaseStaleBookkeeping` | `LoadResolver`, `EqualStoreEliminator` | 0.8.38 |
 | `UnusedStoreEliminatorStaleOverlap` | `UnusedStoreEliminator` | Listed for 0.9.1, not released on the day of the review |
 
-The contracts were built a second time without these three steps. All 98 tests pass with both builds, among them the signature tests of NIST and the signatures of Core. This does not prove that the compiled code is free of the bugs.
+After the review, the contracts were updated to 0.8.39:
+
+* The instructions of both builds were compared. Apart from shifted positions of jumps and of embedded code, the only difference is the check that the call data has at least 4 bytes, which the new version writes with one instruction less. `AccountProxy` and `Shake256` did not change at all. The first bug therefore had no effect on the code of 0.8.37.
+* The second bug is also present in 0.8.39. The contracts were built a second time without the three steps, with 0.8.37 and with 0.8.39. All 98 tests pass with every build, among them the signature tests of NIST and the signatures of Core. This does not prove that the compiled code is free of this bug.
 
 ## Limits of this review
 

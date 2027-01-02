@@ -6,7 +6,7 @@
 // from ZKNOX_dilithium65_core_packed.sol and ZKNOX_shake_fast.sol of
 // ZKNoxHQ/ETHDILITHIUM at commit d46aa70004de4ef9cd39c37a14154189d258495a. The bodies of the functions are unchanged.
 // See README.md for the changes and LICENSE for the license.
-pragma solidity 0.8.37;
+pragma solidity 0.8.39;
 
 import {nttFwMontPackedFusedTbSplit, nttInvMontPackedTailTb, _tablesMont} from "./NttKernels.sol";
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-pragma solidity 0.8.37;
+pragma solidity 0.8.39;
 
 import {MlDsa65Verifier} from "../../src/mldsa/MlDsa65Verifier.sol";
 import {Shake256} from "../../src/mldsa/Shake256.sol";
